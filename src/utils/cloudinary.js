@@ -16,7 +16,7 @@ const uploadOnCloudinary = async (localFilePath) => {
       resource_type: "auto",
     });
 
-    console.log("File uploaded ", res.url);
+    console.log("File uploaded ", res );
     return res;
   } catch (error) {
     console.error("Cloudinary upload failed:", error);
