@@ -1,27 +1,33 @@
 import { v2 as cloudinary } from "cloudinary";
 
-import fs from "fs";
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+import fs from "node:fs/promises";
 
 const uploadOnCloudinary = async (localFilePath) => {
-  try {
-    if (!localFilePath) return null;
+  if (!localFilePath) return null;
 
-    const res = cloudinary.uploader.upload(localFilePath, {
-      resource_type: "auto",
+  try {
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
     });
 
-    //file has been uploaded
+    const res = await cloudinary.uploader.upload(localFilePath, {
+      resource_type: "auto",
+    });
 
     console.log("File uploaded ", res.url);
     return res;
   } catch (error) {
-    fs.unlink(localFilePath); //Removes local file path
+    console.error("Cloudinary upload failed:", error);
+    return null;
+  } finally {
+    // Remove the temporary file whether the upload succeeds or fails.
+    await fs.unlink(localFilePath).catch((error) => {
+      if (error.code !== "ENOENT") {
+        console.error("Could not remove temporary upload:", error);
+      }
+    });
   }
 };
 
