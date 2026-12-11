@@ -1,9 +1,14 @@
 import { Router } from "express";
 import {
+  changeCurrentPassword,
+  getUserChhanelProfile,
   loginUser,
   logoutUser,
   refreshAccessToken,
   registerUser,
+  updateAccountDetails,
+  updateUserAvatar,
+  updateUserCoverImage,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJwt } from "../middlewares/auth.middelware.js";
@@ -29,4 +34,10 @@ router.route("/login").post(loginUser);
 
 router.route("/logout").post(verifyJwt, logoutUser);
 router.route("/refreshToken").post(refreshAccessToken);
+router.route("/changePassword").post(changeCurrentPassword);
+router.route("/updateUser").post(updateAccountDetails);
+router.route("/updateAvatar").post(updateUserAvatar);
+router.route("/updateCoverImage").post(updateUserCoverImage);
+router.route("/channel/:username").post(getUserChhanelProfile);
+
 export default router;

@@ -4,6 +4,9 @@ import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import jwt from "jsonwebtoken";
+
+//Generate Refresh And Access Token
+
 const generateAccessAndRefreshToken = async (userid) => {
   try {
     const user = await User.findById(userid);
@@ -21,6 +24,8 @@ const generateAccessAndRefreshToken = async (userid) => {
     );
   }
 };
+
+//Register User
 
 const registerUser = asyncHandler(async (req, res) => {
   const { fullname, email, username, password } = req.body;
@@ -78,6 +83,8 @@ const registerUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, createdUser, "User registered Successfully"));
 });
 
+//Login User
+
 const loginUser = asyncHandler(async (req, res) => {
   const { email, password, username } = req.body;
 
@@ -129,6 +136,8 @@ const loginUser = asyncHandler(async (req, res) => {
     );
 });
 
+//Logout User
+
 const logoutUser = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(
     req.user._id,
@@ -153,6 +162,8 @@ const logoutUser = asyncHandler(async (req, res) => {
     .clearCookie("refreshToken", options)
     .json(new ApiResponse(200, "User logged Out"));
 });
+
+//Refresh Access Token
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
   const incomingRefreshToken =
@@ -203,6 +214,8 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   }
 });
 
+//Change Current Password
+
 const changeCurrentPassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword } = req.body;
 
@@ -221,11 +234,15 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "Password Changed successfully"));
 });
 
+//Get Current User details
+
 const getCurrentUser = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(200, req.user, "current user fetched successfully");
 });
+
+//Update Account Details
 
 const updateAccountDetails = asyncHandler(async (req, res) => {
   const { fullname, email } = req.body;
@@ -249,6 +266,8 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
     new ApiResponse(200, user, "Account details updated Successfully"),
   );
 });
+
+//Update User Avatar
 
 const updateUserAvatar = asyncHandler(async (req, res) => {
   const avatarLocalPath = req.file?.path;
@@ -274,6 +293,8 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
   );
 });
 
+//Update User Cover Image
+
 const updateUserCoverImage = asyncHandler(async (req, res) => {
   const coverLocalPath = req.file?.path;
 
@@ -297,6 +318,81 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
     new ApiResponse(200, user, "Cover Image Updated Successfully"),
   );
 });
+
+//Aggregate Pipelines
+
+const getUserChhanelProfile = asyncHandler(async (req, res) => {
+  const { username } = req.params;
+
+  if (!username?.trim()) {
+    throw new ApiError(400, "username is missing");
+  }
+
+  const channel = await User.aggregate([
+    {
+      $match: {
+        username: username?.toLowerCase(),
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "channnel",
+        as: "subscribers",
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "subscriber",
+        as: "subscribedTo",
+      },
+    },
+
+    {
+      $addFields: {
+        subscribersCount: {
+          $size: "$subscribers",
+        },
+        channelsSubscribedToCount: {
+          $size: "$subscribedTo",
+        },
+        isSubscribed: {
+          $cond: {
+            if: { $in: [req.user?._id, "$subscribers.subscriber"] },
+            then: true,
+            else: true,
+          },
+        },
+      },
+    },
+    {
+      $project: {
+        fullname: 1,
+        username: 1,
+        subscribersCount: 1,
+        isSubscribed: 1,
+        avatar: 1,
+        channelsSubscribedToCount: 1,
+        coverImage: 1,
+        email: 1,
+      },
+    },
+  ]);
+
+  if (!channel.length) {
+    throw new ApiError(404, "Channel does not Exist");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, channel[0], "User channel fetched Successfully"),
+    );
+});
+
 export {
   registerUser,
   loginUser,
@@ -307,4 +403,5 @@ export {
   getCurrentUser,
   updateUserAvatar,
   updateUserCoverImage,
+  getUserChhanelProfile,
 };
