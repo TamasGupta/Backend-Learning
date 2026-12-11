@@ -254,7 +254,7 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
   const { fullname, email } = req.body;
 
   if (!fullname || !email) {
-    throw new ApiError(400, "All fields are required");
+    throw new ApiError(400, "All fields are required (fulllname and email)");
   }
 
   const user = User.findByIdAndUpdate(
@@ -276,26 +276,29 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
 //Update User Avatar
 
 const updateUserAvatar = asyncHandler(async (req, res) => {
-  const avatarLocalPath = req.file?.path;
-
+  const avatarLocalPath = req.files?.avatar?.[0]?.path;
   if (!avatarLocalPath) {
     throw new ApiError(400, "Avatar file is missing");
   }
 
   const avatar = await uploadOnCloudinary(avatarLocalPath);
 
-  if (!avatar.url) {
+  if (!avatar?.url) {
     throw new ApiError(400, "Error while uploading an avatar");
   }
 
-  const user = await User.findByIdAndUpdate(req.user._id, {
-    $set: {
-      avatar: avatar.url,
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $set: {
+        avatar: avatar.url,
+      },
     },
-  }).select("-password refreshToken");
+    { new: true },
+  ).select("-password -refreshToken");
 
-  return res.status.json(
-    new ApiResponse(200, user, "Cover Image Updated Successfully"),
+  return res.status(200).json(
+    new ApiResponse(200, user, "Avatar updated successfully"),
   );
 });
 

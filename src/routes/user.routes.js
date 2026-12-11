@@ -36,7 +36,16 @@ router.route("/logout").post(verifyJwt, logoutUser);
 router.route("/refreshToken").post(refreshAccessToken);
 router.route("/changePassword").post(changeCurrentPassword);
 router.route("/updateUser").post(updateAccountDetails);
-router.route("/updateAvatar").post(updateUserAvatar);
+router.route("/updateAvatar").post(
+  verifyJwt,
+  upload.fields([
+    {
+      name: "avatar",
+      maxCount: 1,
+    },
+  ]),
+  updateUserAvatar,
+);
 router.route("/updateCoverImage").post(updateUserCoverImage);
 router.route("/channel/:username").post(getUserChhanelProfile);
 
