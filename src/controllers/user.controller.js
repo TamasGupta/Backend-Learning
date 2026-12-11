@@ -103,7 +103,7 @@ const loginUser = asyncHandler(async (req, res) => {
   const isPasswordValid = await user.isPasswordCorrect(password);
 
   if (!isPasswordValid) {
-    throw new ApiError(401, "Password is not valid");
+    throw new ApiError(401, "Password is not correct");
   }
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
@@ -217,10 +217,16 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 //Change Current Password
 
 const changeCurrentPassword = asyncHandler(async (req, res) => {
-  const { oldPassword, newPassword } = req.body;
+  const { oldPassword, newPassword, email, username } = req.body;
 
-  const user = await User.findById(req.user?._id);
-  const isPasswordCorrect = await User.isPasswordCorrect(oldPassword);
+  const user = await User.findOne({
+    $or: [{ username }, { email }],
+  });
+  console.log(req.user);
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+  const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
 
   if (!isPasswordCorrect) {
     throw new ApiError(400, "valid old Password");
