@@ -297,23 +297,23 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
     { new: true },
   ).select("-password -refreshToken");
 
-  return res.status(200).json(
-    new ApiResponse(200, user, "Avatar updated successfully"),
-  );
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Avatar updated successfully"));
 });
 
 //Update User Cover Image
 
 const updateUserCoverImage = asyncHandler(async (req, res) => {
-  const coverLocalPath = req.file?.path;
+  const coverLocalPath = req.files?.coverImage?.[0]?.path;
 
   if (!coverLocalPath) {
-    throw new ApiError(400, "Cover Imagefile is missing");
+    throw new ApiError(400, "Cover Image file is missing");
   }
 
-  const cover = await uploadOnCloudinary(avatarLocalPath);
+  const cover = await uploadOnCloudinary(coverLocalPath);
 
-  if (!cover.url) {
+  if (!cover?.url) {
     throw new ApiError(400, "Error while uploading an avatar");
   }
 
@@ -323,9 +323,9 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
     },
   }).select("-passwrod -refreshToken");
 
-  return res.status.json(
-    new ApiResponse(200, user, "Cover Image Updated Successfully"),
-  );
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Cover Image Updated Successfully"));
 });
 
 //Aggregate Pipelines

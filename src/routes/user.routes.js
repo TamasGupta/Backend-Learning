@@ -46,7 +46,16 @@ router.route("/updateAvatar").post(
   ]),
   updateUserAvatar,
 );
-router.route("/updateCoverImage").post(updateUserCoverImage);
-router.route("/channel/:username").post(getUserChhanelProfile);
+router.route("/updateCoverImage").post(
+  verifyJwt,
+  upload.fields([
+    {
+      name: "coverImage",
+      maxCount: 1,
+    },
+  ]),
+  updateUserCoverImage,
+);
+router.route("/channel/:username").get(getUserChhanelProfile);
 
 export default router;
