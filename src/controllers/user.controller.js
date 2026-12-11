@@ -269,7 +269,9 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
     },
   }).select("-password refreshToken");
 
-  return res.status.json(200, user, "Cover Image Updated Successfully");
+  return res.status.json(
+    new ApiResponse(200, user, "Cover Image Updated Successfully"),
+  );
 });
 
 const updateUserCoverImage = asyncHandler(async (req, res) => {
@@ -291,7 +293,9 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
     },
   }).select("-passwrod -refreshToken");
 
-  return res.status.json(200, user, "Cover Image Updated Successfully");
+  return res.status.json(
+    new ApiResponse(200, user, "Cover Image Updated Successfully"),
+  );
 });
 export {
   registerUser,
